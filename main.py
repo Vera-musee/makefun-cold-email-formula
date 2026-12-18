@@ -1,21 +1,39 @@
 #!/usr/bin/env python3
-"""Cold-email subject formula: one line entry."""
+# A cold-email subject formula, plus a worked example.
 import os
-from pathlib import Path
+import pathlib
 
-LINE = 'Formula: [name] + [specific win] + [tiny ask]; example: Maya, your checkout fix saved us hours, worth a 10-minute swap.'
-LIMIT = 280
+FORMULA = "Formula: [name] + [specific win] + [tiny ask]; example: Maya, your checkout fix saved us hours, worth a 10-minute swap."
+MAXIMUM = 280
 
 
-def main() -> None:
-    assert 0 < len(LINE) <= LIMIT
-    assert "\n" not in LINE and LINE == LINE.strip()
-    assert LINE.endswith(".")
-    target = Path(os.environ.get("OUTPUT_DIR") or os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
-    target.mkdir(parents=True, exist_ok=True)
-    (target / "entry.txt").write_text(LINE + "\n", encoding="utf-8")
-    print(LINE)
+def audit(text):
+    # Keep the formula present, bounded, singular, terminated.
+    if text.strip() == "":
+        raise ValueError("formula missing")
+    if len(text) > MAXIMUM:
+        raise ValueError("formula too long")
+    if "\n" in text:
+        raise ValueError("formula must be one line")
+    if text[-1:] != ".":
+        raise ValueError("formula must end with a period")
+
+
+def inbox_dir():
+    # Env vars first, in order; /output when neither speaks up.
+    for key in ("OUTPUT_DIR", "MAKEFUN_OUTPUT_DIR"):
+        if os.environ.get(key):
+            return pathlib.Path(os.environ[key])
+    return pathlib.Path("/output")
+
+
+def deliver():
+    audit(FORMULA)
+    folder = inbox_dir()
+    folder.mkdir(parents=True, exist_ok=True)
+    folder.joinpath("entry.txt").write_text(FORMULA + "\n", encoding="utf-8")
+    print(FORMULA)
 
 
 if __name__ == "__main__":
-    main()
+    deliver()

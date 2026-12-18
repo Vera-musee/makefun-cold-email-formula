@@ -6,6 +6,10 @@
 
 Formula: [name] + [specific win] + [tiny ask]; example: Maya, your checkout fix saved us hours, worth a 10-minute swap.
 
-Run: `OUTPUT_DIR=/tmp/out python3 main.py`
+## Running it
 
-119 characters · sha256 `3e7ecc59bef45cf14c9939fdcfb2418c303c6fa3d902b84f02754e3c8b01d596`
+Give `OUTPUT_DIR` a folder path, then launch `python3 main.py`.
+The formula is printed and saved into `entry.txt` there, ending
+with a newline. Without `OUTPUT_DIR`, the fallback chain is
+`MAKEFUN_OUTPUT_DIR` and then `/output`. The script uses only
+the standard library and is fully deterministic.
